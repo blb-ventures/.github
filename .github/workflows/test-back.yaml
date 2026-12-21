@@ -23,6 +23,10 @@ on:
       package-manager:
         type: string
         default: poetry
+      type-checker:
+        description: Type checker to run, "pyright" or "ty"
+        type: string
+        default: pyright
 
 concurrency:
   # yamllint disable-line rule:line-length
@@ -120,9 +124,14 @@ jobs:
         run: $RUN_PREFIX ruff format --check .
 
       - name: Check for pyright errors
+        if: ${{ inputs.type-checker != 'ty' }}
         uses: jakebailey/pyright-action@v3
         with:
           working-directory: ${{ inputs.working-directory }}
+
+      - name: Check for ty errors
+        if: ${{ inputs.type-checker == 'ty' }}
+        run: $RUN_PREFIX ty check --output-format github
 
       - name: Run Tests
         env:
